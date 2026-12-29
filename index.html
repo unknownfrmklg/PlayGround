@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Shinobi Legends</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --gold:#dfb763; --ink:#091018; --glass:rgba(8,16,24,.86); --line:rgba(205,177,111,.28); }
+    *{box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#071016;color:#edf3f1;font-family:Outfit,sans-serif}
+    canvas{display:block;width:100%;height:100%;touch-action:none}
+    #intro{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,rgba(39,91,100,.3),transparent 24%),linear-gradient(120deg,#091117 0%,#10151a 55%,#07100e 100%);transition:opacity .8s,visibility .8s}
+    #intro.hidden{opacity:0;visibility:hidden}
+    .title-wrap{text-align:center;transform:translateY(-3vh)}
+    .crest{width:98px;height:98px;margin:0 auto 18px;border-radius:50%;border:1px solid rgba(220,190,116,.5);display:grid;place-items:center;color:var(--gold);font-size:54px;text-shadow:0 0 25px rgba(223,183,99,.5);box-shadow:inset 0 0 35px rgba(223,183,99,.08)}
+    h1{font-family:Cinzel,serif;font-size:clamp(42px,7vw,82px);letter-spacing:.09em;margin:0;line-height:.92;text-shadow:0 5px 28px #000}
+    h1 span{display:block;font-size:.34em;color:var(--gold);letter-spacing:.55em;margin-top:18px}
+    #enter{margin-top:38px;border:1px solid rgba(223,183,99,.65);background:rgba(8,16,20,.7);color:#f4e7c8;padding:14px 34px;font-family:Cinzel,serif;font-weight:700;letter-spacing:.18em;cursor:pointer;transition:.2s}#enter:hover{background:var(--gold);color:#111}
+    .hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+    #topbar{position:absolute;top:20px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:flex-start}
+    .brand{font-family:Cinzel,serif;font-size:15px;letter-spacing:.12em;color:#f2dfaa;text-shadow:0 2px 8px #000}.brand small{display:block;font-family:Outfit,sans-serif;color:#b9c6c3;font-size:9px;letter-spacing:.3em;margin-top:5px}
+    #clock{background:rgba(6,13,16,.72);border:1px solid var(--line);padding:8px 13px;font-size:12px;letter-spacing:.08em}
+    #vitals{position:absolute;left:24px;bottom:24px;width:min(270px,38vw)}
+    .bar-row{display:flex;align-items:center;gap:9px;margin:7px 0}.bar-label{width:42px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#dce7e4}.bar{height:8px;flex:1;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12);transform:skewX(-12deg);overflow:hidden}.fill{height:100%;width:70%;transition:.25s}.hp{background:#a92f32}.chakra{background:#397ea2}.stamina{background:#c9a84a}.hunger{background:#7ba76a}
+    #quick{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:8px}.slot{pointer-events:auto;width:48px;height:48px;border:1px solid var(--line);background:rgba(7,14,17,.82);display:grid;place-items:center;font-family:Cinzel,serif;color:#e6d4a7;cursor:pointer;position:relative}.slot.active{border-color:#e1c477;box-shadow:0 0 14px rgba(223,183,99,.22)}.slot kbd{position:absolute;right:4px;bottom:2px;font:9px Outfit;color:#9ca9a6}
+    #quest{position:absolute;right:24px;top:72px;width:235px;background:linear-gradient(90deg,rgba(7,14,17,.05),rgba(7,14,17,.82));border-right:2px solid rgba(223,183,99,.5);padding:12px 13px}.eyebrow{font-size:9px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}.quest-title{font-family:Cinzel,serif;font-size:13px;margin:6px 0}.quest-sub{font-size:11px;color:#b7c2bf}
+    #actionlog{position:absolute;left:50%;top:62px;transform:translateX(-50%);text-align:center;font-size:12px;color:#f2dfaa;text-shadow:0 2px 6px #000}
+    #menu{position:absolute;right:24px;bottom:24px;display:flex;gap:7px}.menu-btn{pointer-events:auto;width:40px;height:40px;border:1px solid var(--line);background:rgba(7,14,17,.82);color:#dac99e;display:grid;place-items:center;font-size:16px;cursor:pointer}
+    #panel{position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(760px,calc(100% - 30px));height:min(560px,calc(100% - 40px));background:rgba(7,13,17,.96);border:1px solid rgba(223,183,99,.38);box-shadow:0 20px 80px #000;display:none}.panel-open #panel{display:flex}.panel-nav{width:150px;border-right:1px solid var(--line);padding:18px 10px}.nav-item{padding:11px 12px;font-size:12px;color:#9faeaa;cursor:pointer}.nav-item.active{color:#f0dcaa;border-left:2px solid var(--gold);background:rgba(223,183,99,.08)}.panel-main{flex:1;padding:24px 28px;overflow:auto}.panel-main h2{font-family:Cinzel,serif;margin:0 0 18px;color:#eddaa7}.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{border:1px solid var(--line);padding:14px;background:rgba(255,255,255,.025)}.card h3{font-family:Cinzel,serif;font-size:13px;margin:0 0 7px}.card p{font-size:11px;color:#abb8b5;margin:0}.close{position:absolute;right:10px;top:8px;color:#aebbb7;cursor:pointer;font-size:20px}
+    #crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid rgba(255,255,255,.7);border-radius:50%;transform:translate(-50%,-50%)}
+    #touch{display:none;position:absolute;inset:0;pointer-events:none}.stick{position:absolute;left:24px;bottom:86px;width:98px;height:98px;border:1px solid rgba(220,205,161,.22);border-radius:50%;pointer-events:auto}.stick-dot{position:absolute;width:42px;height:42px;border-radius:50%;background:rgba(223,183,99,.28);left:28px;top:28px}.touch-actions{position:absolute;right:20px;bottom:88px;display:grid;grid-template-columns:repeat(2,52px);gap:10px;pointer-events:auto}.touch-actions button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(7,14,17,.7);color:#e9dcbd}
+    @media(max-width:700px),(pointer:coarse){#touch{display:block}#quest{right:10px;top:58px;width:175px}#topbar{top:10px;left:12px;right:12px}.brand{font-size:12px}#vitals{left:12px;bottom:10px;width:210px}#quick{bottom:8px}.slot{width:40px;height:40px}.slot:nth-child(n+4){display:none}#menu{display:none}.panel-nav{width:106px}.panel-main{padding:18px}.card-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div id="intro"><div class="title-wrap"><div class="crest">忍</div><h1>SHINOBI<span>LEGENDS</span></h1><button id="enter">ENTER THE WORLD</button></div></div>
+  <canvas id="game"></canvas>
+  <div class="hud">
+    <div id="topbar"><div class="brand">SHINOBI LEGENDS<small>WORLD OF THE FIVE VALLEYS</small></div><div id="clock">Dawn · Spring 07</div></div>
+    <div id="crosshair"></div>
+    <div id="actionlog"></div>
+    <div id="quest"><div class="eyebrow">Active Mission · D-Rank</div><div class="quest-title">The Missing Scroll</div><div class="quest-sub" id="questSub">Find the academy courier · 0/1</div></div>
+    <div id="vitals"><div class="bar-row"><span class="bar-label">Life</span><div class="bar"><div class="fill hp" id="hp"></div></div></div><div class="bar-row"><span class="bar-label">Chakra</span><div class="bar"><div class="fill chakra" id="chakra"></div></div></div><div class="bar-row"><span class="bar-label">Stamina</span><div class="bar"><div class="fill stamina" id="stamina"></div></div></div><div class="bar-row"><span class="bar-label">Hunger</span><div class="bar"><div class="fill hunger" id="hunger"></div></div></div></div>
+    <div id="quick"><div class="slot active" data-action="katana">⚔<kbd>1</kbd></div><div class="slot" data-action="fire">火<kbd>2</kbd></div><div class="slot" data-action="water">水<kbd>3</kbd></div><div class="slot" data-action="earth">土<kbd>4</kbd></div><div class="slot" data-action="lightning">雷<kbd>5</kbd></div></div>
+    <div id="menu"><button class="menu-btn" data-panel="missions">≡</button><button class="menu-btn" data-panel="inventory">◈</button><button class="menu-btn" data-panel="map">⌖</button></div>
+    <div id="touch"><div class="stick" id="stick"><div class="stick-dot" id="stickDot"></div></div><div class="touch-actions"><button id="jump">↥</button><button id="jutsu">火</button><button id="attack">⚔</button><button id="menuTouch">≡</button></div></div>
+  </div>
+  <div id="panel"><span class="close">×</span><nav class="panel-nav"><div class="nav-item active" data-tab="missions">Missions</div><div class="nav-item" data-tab="inventory">Inventory</div><div class="nav-item" data-tab="map">World Map</div><div class="nav-item" data-tab="academy">Academy</div></nav><main class="panel-main" id="panelMain"></main></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
